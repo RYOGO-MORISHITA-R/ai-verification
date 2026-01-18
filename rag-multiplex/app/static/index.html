@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8" />
+    <title>AIお問い合わせ窓口</title>
+    <style>
+        body {
+            font-family: "Hiragino Sans", "Noto Sans JP", sans-serif;
+            background: #f5f5f7;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background: #2e62d1;
+            color: white;
+            padding: 18px 24px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 32px auto;
+            padding: 24px;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #333;
+        }
+
+        label {
+            font-weight: bold;
+            color: #444;
+        }
+
+        textarea, select, button {
+            width: 100%;
+            margin-top: 6px;
+            margin-bottom: 18px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: auto;
+            background: #2e62d1;
+            color: white;
+            padding: 10px 18px;
+            border: none;
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #244fa7;
+        }
+
+        .answer-box, .context-box {
+            background: #fafafa;
+            border: 1px solid #ddd;
+            padding: 16px;
+            border-radius: 6px;
+            white-space: pre-wrap;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            margin-bottom: 6px;
+            font-weight: bold;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+
+<header>AI お問い合わせ窓口（デモ）</header>
+
+<div class="container">
+    <h2>お問い合わせ内容を入力してください</h2>
+    <p>AIがFAQ・仕様書・コード等の情報をもとに自動で回答します。</p>
+
+    <label for="query">お問い合わせ内容</label>
+    <textarea id="query" placeholder="例）退会方法を教えてください"></textarea>
+
+    <label for="model">回答するAIモデル</label>
+    <select id="model">
+        <option value="gpt">ChatGPT (OpenAI)</option>
+        <option value="claude">Claude (Anthropic)</option>
+        <option value="gemini">Gemini (Google)</option>
+    </select>
+
+    <button onclick="ask()">送信</button>
+
+    <div>
+        <div class="section-title">■ ご回答</div>
+        <div id="answer" class="answer-box">ここに回答が表示されます。</div>
+
+        <div class="section-title">■ 参照された情報（コンテキスト）</div>
+        <div id="context" class="context-box">ここに引用文書が表示されます。</div>
+    </div>
+</div>
+
+<script>
+async function ask() {
+    const query = document.getElementById("query").value;
+    const model = document.getElementById("model").value;
+
+    if (!query.trim()) {
+        alert("お問い合わせ内容を入力してください。");
+        return;
+    }
+
+    const res = await fetch("/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query, model })
+    });
+
+    const data = await res.json();
+
+    // APIキー未設定エラー
+    if (data.error) {
+        alert(data.error);
+        return;
+    }
+
+    document.getElementById("answer").textContent =
+        data.answer || "回答を取得できませんでした。";
+
+    document.getElementById("context").textContent =
+        data.context || "参照情報はありません。";
+}
+</script>
+
+</body>
+</html>
